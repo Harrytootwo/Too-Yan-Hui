@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartTutor Pro{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('index') }}" class="logo">SmartTutor {% if session.get('role') == 'tutor' %}<span style="font-size: 0.8rem; background: #e0e7ff; color: #4338ca; padding: 0.2rem 0.6rem; border-radius: 12px; vertical-align: middle; -webkit-text-fill-color: #4338ca;">Teacher POV</span>{% endif %}</a>
+        <ul class="nav-links">
+            {% if session.user_id %}
+                <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">{% if session.get('role') == 'tutor' %}Teacher Portal{% else %}Dashboard{% endif %}</a></li>
+                {% if session.get('role') != 'tutor' %}
+                    <li><a href="{{ url_for('my_bookings') }}" class="{% if request.endpoint == 'my_bookings' %}active{% endif %}">My Bookings</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('resources') }}" class="{% if request.endpoint == 'resources' %}active{% endif %}">Resources</a></li>
+                <li><a href="{{ url_for('my_profile') }}" class="{% if request.endpoint == 'my_profile' %}active{% endif %}">Profile</a></li>
+                <li><a href="{{ url_for('logout') }}" class="btn" style="padding: 0.5rem 1.2rem; color: white; font-size: 0.85rem;">Logout</a></li>
+            {% else %}
+                <li><a href="{{ url_for('login') }}" class="{% if request.endpoint == 'login' %}active{% endif %}">Login</a></li>
+                <li><a href="{{ url_for('signup') }}" class="btn" style="padding: 0.5rem 1.2rem; color: white; font-size: 0.85rem;">Get Started</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+{% block content %}
+<div class="card" style="max-width: 440px; margin: 3rem auto;">
+    <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Create Account</h2>
+    <p style="margin-bottom: 2rem;">Sign up as a Student or Teacher to access the dedicated POV.</p>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="username">Full Name / Username</label>
+            <input type="text" id="username" name="username" class="form-control" placeholder="Dr. John or Alex" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="name@example.com" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+        </div>
+        <div class="form-group">
+            <label for="role">Register As</label>
+            <select id="role" name="role" class="form-control">
+                <option value="student">Student (Book Sessions)</option>
+                <option value="tutor">Teacher / Tutor (View Bookings POV)</option>
+            </select>
+        </div>
+        <button type="submit" class="btn" style="width: 100%; margin-top: 1rem; padding: 0.9rem;">Create Account</button>
+    </form>
+    
+    <p style="margin-top: 2rem; text-align: center; font-size: 0.95rem;">Already have an account? <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 600; text-decoration: none;">Sign in</a></p>
+</div>
+{% endblock %}
+
+    </div>
+    <footer>
+        <p>&copy; 2026 SmartTutor Pro Platform. Dual-Role Architecture (Student & Teacher POVs).</p>
+    </footer>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
